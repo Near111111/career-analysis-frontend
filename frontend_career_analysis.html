@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Career Analysis - Find Your Perfect Career</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 25px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        padding: 0;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 40px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.8em;
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+      }
+
+      .header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 40px 30px;
+      }
+
+      .question-card {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .question-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .question-number {
+        color: #667eea;
+        font-weight: bold;
+        font-size: 0.95em;
+        margin-bottom: 10px;
+        letter-spacing: 0.5px;
+      }
+
+      .question-text {
+        font-size: 1.35em;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .rating-scale {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .rating-option {
+        flex: 1;
+        text-align: center;
+        min-width: 50px;
+      }
+
+      .rating-option input[type="radio"] {
+        display: none;
+      }
+
+      .rating-option label {
+        display: block;
+        padding: 15px 0;
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .rating-option input[type="radio"]:checked + label {
+        background: #667eea;
+        color: #fff;
+        border-color: #667eea;
+        transform: scale(1.05);
+      }
+
+      .rating-option label:hover {
+        border-color: #667eea;
+      }
+
+      .scale-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 12px;
+        font-size: 0.85em;
+        color: #666;
+      }
+
+      .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 18px 50px;
+        font-size: 1.2em;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 25px;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .results {
+        display: none;
+        animation: fadeIn 0.6s ease forwards;
+      }
+
+      .results.show {
+        display: block;
+      }
+
+      .result-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .result-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .result-rank {
+        font-size: 3em;
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.08;
+        font-weight: bold;
+      }
+
+      .result-career {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .result-percentage {
+        font-size: 1.6em;
+        color: #667eea;
+        font-weight: bold;
+        margin-bottom: 12px;
+      }
+
+      .progress-bar {
+        background: #e0e0e0;
+        height: 12px;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 1s ease;
+      }
+
+      .medal {
+        font-size: 2em;
+        margin-right: 10px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        display: none;
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      .loading.show {
+        display: block;
+      }
+
+      .spinner {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #667eea;
+        border-radius: 50%;
+        width: 55px;
+        height: 55px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: #fee;
+        color: #c33;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: none;
+        text-align: center;
+        font-weight: bold;
+        box-shadow: 0 5px 15px rgba(255, 0, 0, 0.1);
+        animation: fadeIn 0.3s ease forwards;
+      }
+
+      .error.show {
+        display: block;
+      }
+
+      .restart-btn {
+        background: #fff;
+        color: #667eea;
+        border: 2px solid #667eea;
+        padding: 14px 35px;
+        font-size: 1em;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .restart-btn:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 2.2em;
+        }
+        .header p {
+          font-size: 1em;
+        }
+        .question-text {
+          font-size: 1.2em;
+        }
+        .result-career {
+          font-size: 1.3em;
+        }
+        .result-percentage {
+          font-size: 1.4em;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .rating-scale {
+          flex-direction: column;
+        }
+        .rating-option {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎯 Career Analysis</h1>
+        <p>Discover Your Perfect Career Path</p>
+      </div>
+      <div class="content">
+        <div id="error" class="error"></div>
+        <div id="survey-section">
+          <form id="survey-form">
+            <!-- Questions will be loaded here -->
+          </form>
+        </div>
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          <p>Analyzing your answers...</p>
+        </div>
+        <div id="results" class="results">
+          <h2 style="text-align: center; margin-bottom: 30px; color: #333">
+            Your Top 5 Career Matches
+          </h2>
+          <div id="results-container"></div>
+          <button class="restart-btn" onclick="restartSurvey()">
+            Take Survey Again
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const medals = ["🥇", "🥈", "🥉", "🏅", "⭐"];
+      let questions = [];
+
+      async function loadQuestions() {
+        try {
+          const response = await fetch("http://127.0.0.1:5000/api/questions");
+          const data = await response.json();
+          if (data.success) {
+            questions = data.questions;
+            renderQuestions();
+          }
+        } catch (error) {
+          showError("Failed to load questions. Please refresh the page.");
+        }
+      }
+
+      function renderQuestions() {
+        const form = document.getElementById("survey-form");
+        questions.forEach((q, index) => {
+          const questionCard = document.createElement("div");
+          questionCard.className = "question-card";
+          questionCard.innerHTML = `
+          <div class="question-number">Question ${q.id} of 12</div>
+          <div class="question-text">${q.question}</div>
+          <div class="rating-scale">
+            ${[1, 2, 3, 4, 5]
+              .map(
+                (value) => `
+                <div class="rating-option">
+                  <input type="radio" id="q${q.id}_${value}" name="q${q.id}" value="${value}" required>
+                  <label for="q${q.id}_${value}">${value}</label>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+          <div class="scale-labels">
+            <span>Very Low</span>
+            <span>Very High</span>
+          </div>
+        `;
+          form.appendChild(questionCard);
+        });
+
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "submit";
+        submitBtn.className = "submit-btn";
+        submitBtn.textContent = "Get My Career Recommendations";
+        form.appendChild(submitBtn);
+
+        form.addEventListener("submit", handleSubmit);
+      }
+
+      async function handleSubmit(e) {
+        e.preventDefault();
+        const answers = [];
+        for (let i = 1; i <= 12; i++) {
+          const selected = document.querySelector(
+            `input[name="q${i}"]:checked`
+          );
+          if (!selected) {
+            showError("Please answer all questions");
+            return;
+          }
+          answers.push(parseInt(selected.value));
+        }
+        document.getElementById("survey-section").style.display = "none";
+        document.getElementById("loading").classList.add("show");
+        try {
+          const response = await fetch("http://127.0.0.1:5000/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers }),
+          });
+          const data = await response.json();
+          if (data.success) displayResults(data.predictions);
+          else showError(data.error || "Failed to get predictions");
+        } catch (error) {
+          showError("Failed to connect to server. Please try again.");
+        } finally {
+          document.getElementById("loading").classList.remove("show");
+        }
+      }
+
+      function displayResults(predictions) {
+        const container = document.getElementById("results-container");
+        container.innerHTML = "";
+        predictions.forEach((pred, index) => {
+          const card = document.createElement("div");
+          card.className = "result-card";
+          card.innerHTML = `
+          <div class="result-rank">${pred.rank}</div>
+          <div style="position: relative; z-index: 1;">
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+              <span class="medal">${medals[index]}</span>
+              <div>
+                <div class="result-career">${pred.career}</div>
+                <div class="result-percentage">${pred.percentage}% Match</div>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${pred.percentage}%"></div>
+            </div>
+          </div>
+        `;
+          container.appendChild(card);
+        });
+        document.getElementById("results").classList.add("show");
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("error");
+        errorDiv.textContent = message;
+        errorDiv.classList.add("show");
+        setTimeout(() => errorDiv.classList.remove("show"), 5000);
+      }
+
+      function restartSurvey() {
+        document.getElementById("results").classList.remove("show");
+        document.getElementById("survey-section").style.display = "block";
+        document.getElementById("survey-form").reset();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      loadQuestions();
+    </script>
+  </body>
+</html>
